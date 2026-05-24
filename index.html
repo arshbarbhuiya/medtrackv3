@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c10;--s1:#13131a;--s2:#1a1a24;--s3:#22222e;
+  --b1:#ffffff0f;--b2:#ffffff18;
+  --t1:#f4f4f6;--t2:#9898a8;--t3:#55556a;
+  --green:#34d399;--gdim:#34d39918;--gbd:#34d39930;
+  --red:#f87171;--rdim:#f8717118;--rbd:#f8717130;
+  --amber:#fbbf24;--adim:#fbbf2418;--abd:#fbbf2430;
+  --blue:#60a5fa;--bdim:#60a5fa18;--bbd:#60a5fa30;
+  --p:#a78bfa;--p2:#f472b6;
+  --grad:linear-gradient(135deg,#a78bfa,#f472b6);
+  --r:14px;--rsm:9px;
+}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+#app{max-width:820px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:14px;line-height:1}
+input,select{font-family:inherit;font-size:14px;color:var(--t1);line-height:1.5}
+a{color:var(--p)}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--b1);position:sticky;top:0;background:rgba(12,12,16,.85);backdrop-filter:blur(24px);z-index:50}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:17px}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-.3px;color:var(--t1)}
+.brand-tag{font-size:10px;color:var(--t3);letter-spacing:.5px;font-weight:500;margin-top:1px}
+.conn-btn{display:flex;align-items:center;gap:7px;border:1px solid var(--b2);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--t2);background:var(--s2);transition:all .18s;cursor:pointer;letter-spacing:-.1px}
+.conn-btn:hover{border-color:var(--p);color:var(--t1)}
+.conn-btn.on{border-color:var(--gbd);color:var(--green);background:var(--gdim)}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--t3);transition:all .18s}
+.conn-btn.on .cdot{background:var(--green);box-shadow:0 0 6px var(--green)}
+
+/* NAV */
+.nav{display:flex;padding:0 28px;border-bottom:1px solid var(--b1);background:var(--s1);gap:2px}
+.tab{padding:13px 14px;font-size:13px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;transition:all .18s;cursor:pointer;letter-spacing:-.1px}
+.tab:hover{color:var(--t2)}
+.tab.act{color:var(--t1);border-bottom-color:var(--p)}
+
+/* MAIN */
+.main{flex:1;padding:24px 28px}
+
+/* BUTTONS */
+.btn-p{background:var(--grad);color:#fff;border-radius:var(--rsm);padding:9px 16px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:none;transition:opacity .15s;font-family:inherit;letter-spacing:-.1px}
+.btn-p:hover{opacity:.88}
+.btn-p:disabled{opacity:.35;cursor:not-allowed}
+.btn-s{background:var(--s3);color:var(--t2);border:1px solid var(--b2);border-radius:var(--rsm);padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;letter-spacing:-.1px}
+.btn-s:hover{color:var(--t1);background:var(--s2)}
+.btn-d{background:var(--rdim);color:var(--red);border:1px solid var(--rbd);border-radius:var(--rsm);padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-d:hover{background:#f8717128}
+.btn-b{background:var(--bdim);color:var(--blue);border:1px solid var(--bbd);border-radius:var(--rsm);padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.sc.g::after{background:var(--green)}.sc.a::after{background:var(--amber)}.sc.b::after{background:var(--blue)}
+.sn{font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1}
+.sc.g .sn{color:var(--green)}.sc.a .sn{color:var(--amber)}.sc.b .sn{color:var(--blue)}
+.sl{font-size:11px;color:var(--t3);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+
+/* PROGRESS */
+.pc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px 22px;margin-bottom:16px;display:flex;align-items:center;gap:18px}
+.pi h3{font-size:15px;font-weight:700;letter-spacing:-.3px;margin-bottom:3px}
+.pi p{font-size:13px;color:var(--t2)}
+.pb{margin-top:10px;height:3px;background:var(--b1);border-radius:99px;overflow:hidden;width:180px}
+.pbf{height:100%;border-radius:99px;background:var(--grad);transition:width .6s ease}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.ch{padding:13px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t3)}
+
+/* DOSE ROW */
+.dr{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--b1);transition:background .12s}
+.dr:last-child{border-bottom:none}
+.dr:hover{background:var(--s2)}
+.ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--b2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;flex-shrink:0;background:none;font-size:11px;font-weight:700}
+.ck:hover{border-color:var(--green)}
+.ck.taken{background:var(--green);border-color:var(--green);color:#0c0c10}
+.ck.missed{background:var(--rdim);border-color:var(--red);color:var(--red)}
+.dn{font-weight:600;font-size:13px;letter-spacing:-.1px}
+.dm{font-size:11px;color:var(--t3);margin-top:2px}
+.dr-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.dt{font-size:13px;font-weight:700;color:var(--t2);letter-spacing:-.2px}
+.bdg{font-size:9px;font-weight:700;padding:3px 7px;border-radius:99px;letter-spacing:.5px;text-transform:uppercase}
+.bdg.taken{background:var(--gdim);color:var(--green);border:1px solid var(--gbd)}
+.bdg.missed{background:var(--rdim);color:var(--red);border:1px solid var(--rbd)}
+.bdg.due{background:var(--adim);color:var(--amber);border:1px solid var(--abd)}
+.bdg.upcoming{background:var(--bdim);color:var(--blue);border:1px solid var(--bbd)}
+.bdg.synced{background:#a78bfa18;color:var(--p);border:1px solid #a78bfa30}
+
+/* MED CARDS */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px;transition:all .18s;position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--mc,var(--p))}
+.mc:hover{border-color:var(--b2);box-shadow:0 4px 24px #0006}
+.mt{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.mico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.macts{display:flex;gap:5px;align-items:center}
+.mn{font-size:14px;font-weight:700;letter-spacing:-.2px;margin-bottom:2px}
+.md{font-size:11px;color:var(--t3)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600;letter-spacing:.1px}
+.tag.active{background:var(--gdim);color:var(--green);border:1px solid var(--gbd)}
+.tag.inactive{background:var(--rdim);color:var(--red);border:1px solid var(--rbd)}
+.tag.time{background:var(--bdim);color:var(--blue);border:1px solid var(--bbd)}
+.tag.meal{background:var(--adim);color:var(--amber);border:1px solid var(--abd)}
+.tag.synced{background:#a78bfa18;color:var(--p);border:1px solid #a78bfa30}
+.tag.def{background:var(--s3);color:var(--t3);border:1px solid var(--b1)}
+.stk{margin-top:12px}
+.stl{font-size:11px;color:var(--t3);margin-bottom:4px;display:flex;justify-content:space-between}
+.str{height:2px;background:var(--b1);border-radius:99px;overflow:hidden}
+.stf{height:100%;border-radius:99px}
+
+/* HISTORY */
+.hg{margin-bottom:18px}
+.hd{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between}
+.hl{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.hr{display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid var(--b1)}
+.hr:last-child{border-bottom:none}
+.hico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.hico.taken{background:var(--gdim)}.hico.missed{background:var(--rdim)}
+
+/* SETTINGS */
+.panel{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px;margin-bottom:12px}
+.phdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--s2);border:1px solid var(--b1);flex-shrink:0}
+.ptitle{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.psub{font-size:12px;color:var(--t3);margin-top:2px}
+.fl{list-style:none;display:flex;flex-direction:column;gap:7px;margin:12px 0}
+.fl li{font-size:13px;color:var(--t2);display:flex;align-items:flex-start;gap:8px}
+.fl li::before{content:"✓";color:var(--green);font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
+.ibox{background:var(--bdim);border:1px solid var(--bbd);border-radius:var(--rsm);padding:11px 13px;font-size:12px;color:var(--blue);margin:10px 0;line-height:1.5}
+.sbox{background:var(--gdim);border:1px solid var(--gbd);border-radius:var(--rsm);padding:11px 13px;font-size:12px;color:var(--green);margin:10px 0;display:flex;align-items:center;gap:6px}
+.wbox{background:var(--adim);border:1px solid var(--abd);border-radius:var(--rsm);padding:11px 13px;font-size:12px;color:var(--amber);margin:10px 0;line-height:1.5}
+.steps{counter-reset:s;list-style:none;display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.steps li{counter-increment:s;display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--t2);line-height:1.5}
+.steps li::before{content:counter(s);background:var(--s3);color:var(--t2);min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:2px}
+code{background:var(--s3);border:1px solid var(--b2);border-radius:4px;padding:1px 5px;font-size:11px;font-family:monospace;color:var(--t1)}
+.div{height:1px;background:var(--b1);margin:14px 0}
+
+/* FORM */
+.fg{margin-bottom:14px}
+.fl2{display:block;font-size:11px;font-weight:700;color:var(--t3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.fi{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rsm);padding:9px 12px;outline:none;transition:border .15s;color:var(--t1)}
+.fi:focus{border-color:var(--p)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tw{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tc{display:flex;align-items:center;gap:4px;background:var(--bdim);border:1px solid var(--bbd);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--blue);font-weight:500}
+.tc button{color:var(--blue);font-size:14px;line-height:1;padding:0;background:none;border:none;cursor:pointer;opacity:.7}
+.tc button:hover{opacity:1}
+.drow{display:flex;gap:5px;flex-wrap:wrap}
+.db2{width:38px;height:38px;border-radius:9px;border:1px solid var(--b1);font-size:11px;font-weight:700;background:var(--s2);color:var(--t3);cursor:pointer;transition:all .15s}
+.db2.on{background:var(--p);border-color:var(--p);color:#fff}
+.cr{display:flex;gap:7px;flex-wrap:wrap}
+.cd{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .12s}
+.cd.sel{border-color:#fff;transform:scale(1.2)}
+.ir{display:flex;gap:5px;flex-wrap:wrap}
+.ib{width:38px;height:38px;border-radius:9px;border:2px solid var(--b1);font-size:19px;background:var(--s2);cursor:pointer;transition:all .12s}
+.ib.sel{border-color:var(--p)}
+.tog{background:var(--s2);color:var(--t3);border:1px solid var(--b1);border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.tog.on{background:var(--p);border-color:var(--p);color:#fff}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(12px)}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:18px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px #000a}
+.mhdr{padding:18px 22px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--s1);z-index:1}
+.mtitle{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.mx{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:19px;cursor:pointer;background:none;border:none;transition:all .12s}
+.mx:hover{background:var(--s2);color:var(--t1)}
+.mbody{padding:18px 22px}
+.mfoot{padding:14px 22px;border-top:1px solid var(--b1);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--s1)}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s2);border:1px solid var(--b2);color:var(--t1);border-radius:11px;padding:11px 16px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 8px 28px #0008;display:flex;align-items:center;gap:9px;max-width:300px;letter-spacing:-.1px;animation:tin .22s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tin{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+/* MISC */
+.alert{background:var(--adim);border:1px solid var(--abd);border-radius:var(--r);padding:12px 16px;margin-top:12px;font-size:13px;display:flex;align-items:center;gap:9px;color:var(--amber)}
+.empty{text-align:center;padding:52px 20px;color:var(--t3)}
+.empty-i{font-size:40px;opacity:.3;margin-bottom:12px}
+.empty h3{font-size:15px;font-weight:700;color:var(--t2);margin-bottom:4px;letter-spacing:-.2px}
+.empty p{font-size:13px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.st{font-size:17px;font-weight:700;letter-spacing:-.4px}
+.nb{background:linear-gradient(135deg,#a78bfa12,#f472b610);border:1px solid #a78bfa25;border-radius:var(--r);padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nb p{font-size:13px;color:var(--t2);font-weight:500}
+.nb strong{color:var(--t1)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand-mark">💊</div>
+      <div>
+        <div class="brand-name">MedTrack</div>
+        <div class="brand-tag">MEDICINE MANAGER</div>
+      </div>
+    </div>
+    <button class="conn-btn" id="gtBtn" onclick="handleHdr()">
+      <div class="cdot"></div><span id="gtLbl">Connect Google Tasks</span>
+    </button>
+  </header>
+  <nav class="nav">
+    <button class="tab act" onclick="goTab('today',this)">Today</button>
+    <button class="tab" onclick="goTab('medicines',this)">Medicines</button>
+    <button class="tab" onclick="goTab('history',this)">History</button>
+    <button class="tab" onclick="goTab('settings',this)">Settings</button>
+  </nav>
+  <main class="main" id="mc"></main>
+</div>
+<div id="mr"></div>
+<div id="te" class="toast" style="display:none"></div>
+<script>
+const GOOGLE_CLIENT_ID='840605986163-a5kt0pr8mjiu3jbfh22hbnspb34pr3so.apps.googleusercontent.com';
+const COLORS=['#a78bfa','#f472b6','#34d399','#fbbf24','#60a5fa','#f87171','#38bdf8','#fb923c'];
+const ICONS=['💊','💉','🩺','🫀','🧬','🩹','🏥','🌡️'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MEALS=['with meals','before meals','after meals','empty stomach','any time'];
+let S={
+  meds:[
+    {id:1,name:'Metformin',dosage:'500mg',times:['08:00','20:00'],days:[0,1,2,3,4,5,6],color:'#a78bfa',icon:'💊',notes:'',category:'Diabetes',stock:28,maxStock:30,active:true,withMeal:'with meals',taskListId:null},
+    {id:2,name:'Vitamin D3',dosage:'1000 IU',times:['09:00'],days:[0,1,2,3,4,5,6],color:'#fbbf24',icon:'🌡️',notes:'',category:'Supplement',stock:45,maxStock:60,active:true,withMeal:'with meals',taskListId:null},
+    {id:3,name:'Lisinopril',dosage:'10mg',times:['07:00'],days:[0,1,2,3,4,5,6],color:'#f472b6',icon:'🫀',notes:'Blood pressure',category:'Cardiac',stock:12,maxStock:30,active:true,withMeal:'empty stomach',taskListId:null},
+  ],
+  history:[],settings:{notifMin:15,browserNotif:false},
+  gtConnected:false,gtToken:null,nextId:4,activeTab:'today'
+};
+function save(){try{localStorage.setItem('mt6',JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem('mt6');if(d)S={...S,...JSON.parse(d)}}catch(e){}}
+load();
+const today=()=>new Date().toISOString().split('T')[0];
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const fmt=t=>{const[h,m]=t.split(':');const hh=parseInt(h);return`${hh>12?hh-12:hh||12}:${m} ${hh>=12?'PM':'AM'}`};
+const dI=()=>new Date().getDay();
+function doses(){
+  const di=dI(),out=[];
+  S.meds.forEach(med=>{
+    if(!med.active||!med.days.includes(di))return;
+    med.times.forEach(time=>{
+      const key=`${today()}_${med.id}_${time}`;
+      const rec=S.history.find(h=>h.key===key);
+      let st=rec?rec.status:'upcoming';
+      if(st==='upcoming'){const d=toMin(time)-nowMin();if(d<0&&d>-120)st='missed';else if(d>=0&&d<=30)st='due';}
+      out.push({med,time,key,st});
+    });
+  });
+  return out.sort((a,b)=>toMin(a.time)-toMin(b.time));
+}
+function mark(key,medId,time,status){
+  const i=S.history.findIndex(h=>h.key===key);
+  const r={key,medId,time,date:today(),status,ts:Date.now()};
+  if(i>=0)S.history[i]=r;else S.history.push(r);
+  save();render();
+  toast(status==='taken'?'✓ Dose marked as taken':'Dose skipped');
+  if(status==='taken'&&S.gtConnected&&S.gtToken)completeTask(medId,time);
+}
+function stats(){
+  const d=doses();
+  const t=d.filter(x=>x.st==='taken').length;
+  const m=d.filter(x=>x.st==='missed').length;
+  return{taken:t,missed:m,total:d.length,upcoming:d.length-t-m};
+}
+function goTab(tab,btn){
+  S.activeTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+  if(btn)btn.classList.add('act');
+  else document.querySelectorAll('.tab').forEach(t=>{if(t.textContent.toLowerCase().startsWith(tab.slice(0,3)))t.classList.add('act');});
+  render();
+}
+function render(){
+  const el=document.getElementById('mc');if(!el)return;
+  if(S.activeTab==='today')el.innerHTML=rToday();
+  else if(S.activeTab==='medicines')el.innerHTML=rMeds();
+  else if(S.activeTab==='history')el.innerHTML=rHistory();
+  else if(S.activeTab==='settings')el.innerHTML=rSettings();
+  updBtn();
+}
+function rToday(){
+  const ds=doses(),st=stats();
+  const pct=st.total?Math.round((st.taken/st.total)*100):0;
+  const dateStr=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const R=24,C=2*Math.PI*R;
+  const ng=Notification.permission==='granted';
+  let h='';
+  if(!ng)h+=`<div class="nb"><p><strong>Enable reminders</strong> — get notified when it's time for your medicine</p><button class="btn-p" style="padding:7px 13px;font-size:12px;white-space:nowrap" onclick="askNotif()">Enable</button></div>`;
+  h+=`<div class="pc">
+    <svg width="64" height="64" viewBox="0 0 64 64" style="flex-shrink:0">
+      <circle cx="32" cy="32" r="${R}" fill="none" stroke="#ffffff0a" stroke-width="5"/>
+      <circle cx="32" cy="32" r="${R}" fill="none" stroke="${pct===100?'#34d399':'url(#g1)'}" stroke-width="5"
+        stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+      <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#f472b6"/>
+      </linearGradient></defs>
+      <text x="32" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="${pct===100?'#34d399':'#f4f4f6'}" font-family="Plus Jakarta Sans,sans-serif">${pct}%</text>
+    </svg>
+    <div class="pi">
+      <h3>${pct===100?'All done today! 🎉':pct===0?'Good morning — let\'s start!':'On track, keep going!'}</h3>
+      <p>${st.taken} of ${st.total} doses taken today${st.missed?` · <span style="color:#f87171">${st.missed} missed</span>`:''}</p>
+      <div class="pb"><div class="pbf" style="width:${pct}%"></div></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="sc g"><div class="sn">${st.taken}</div><div class="sl">Taken</div></div>
+    <div class="sc a"><div class="sn">${st.upcoming}</div><div class="sl">Upcoming</div></div>
+    <div class="sc b"><div class="sn">${st.total}</div><div class="sl">Today</div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Today's schedule</span><span style="font-size:12px;color:var(--t3)">${dateStr}</span></div>`;
+  if(!ds.length)h+=`<div class="empty"><div class="empty-i">🌙</div><h3>No medicines today</h3><p>Add medicines in the Medicines tab</p></div>`;
+  else ds.forEach(d=>{
+    const lbl=d.st==='taken'?'Taken':d.st==='missed'?'Missed':d.st==='due'?'Due now':'Upcoming';
+    h+=`<div class="dr">
+      <button class="ck ${d.st==='taken'?'taken':d.st==='missed'?'missed':''}" onclick="mark('${d.key}',${d.med.id},'${d.time}','taken')" title="Mark taken">
+        ${d.st==='taken'?'✓':d.st==='missed'?'✗':''}
+      </button>
+      <div style="flex:1">
+        <div class="dn">${d.med.icon} ${d.med.name} <span style="font-weight:500;color:var(--t3);font-size:12px">${d.med.dosage}</span></div>
+        <div class="dm">${[d.med.withMeal,d.med.notes].filter(Boolean).join(' · ')||'No special instructions'}</div>
+      </div>
+      <div class="dr-r">
+        <span class="dt">${fmt(d.time)}</span>
+        <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end">
+          <span class="bdg ${d.st}">${lbl}</span>
+          ${S.gtConnected&&d.med.taskListId?'<span class="bdg synced">Tasks</span>':''}
+        </div>
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  const low=S.meds.filter(m=>m.active&&m.stock<=7);
+  if(low.length)h+=`<div class="alert">⚠️ <span><strong>Low stock:</strong> ${low.map(m=>`${m.name} (${m.stock} left)`).join(', ')}</span></div>`;
+  return h;
+}
+function askNotif(){Notification.requestPermission().then(p=>{if(p==='granted'){S.settings.browserNotif=true;save();render();toast('🔔 Notifications enabled!');}else toast('Blocked — allow in browser settings')});}
+function rMeds(){
+  let h=`<div class="sh"><div class="st">Medicines</div><button class="btn-p" onclick="openAdd()">+ Add Medicine</button></div>`;
+  if(!S.meds.length)return h+`<div class="empty"><div class="empty-i">💊</div><h3>No medicines yet</h3><p>Add your first medicine to get started</p></div>`;
+  h+=`<div class="mgrid">`;
+  S.meds.forEach(med=>{
+    const sp=Math.round((med.stock/med.maxStock)*100);
+    const sc=sp>40?'#34d399':sp>20?'#fbbf24':'#f87171';
+    h+=`<div class="mc" style="--mc:${med.color}">
+      <div class="mt">
+        <div class="mico" style="background:${med.color}18">${med.icon}</div>
+        <div class="macts">
+          ${S.gtConnected&&!med.taskListId?`<button class="btn-b" onclick="syncMed(${med.id})">Sync</button>`:''}
+          <button class="btn-s" style="padding:5px 9px;font-size:11px" onclick="openEdit(${med.id})">Edit</button>
+          <button class="btn-d" style="padding:5px 8px" onclick="delMed(${med.id})">✕</button>
+        </div>
+      </div>
+      <div class="mn">${med.name}</div>
+      <div class="md">${med.dosage} · ${med.category||'General'}</div>
+      <div class="tags">
+        <span class="tag ${med.active?'active':'inactive'}">${med.active?'Active':'Paused'}</span>
+        ${med.times.map(t=>`<span class="tag time">${fmt(t)}</span>`).join('')}
+        ${med.withMeal?`<span class="tag meal">${med.withMeal}</span>`:''}
+        <span class="tag def">${med.days.length===7?'Daily':med.days.map(d=>DAYS[d]).join(', ')}</span>
+        ${med.taskListId?'<span class="tag synced">📋 In Tasks</span>':''}
+      </div>
+      <div class="stk">
+        <div class="stl"><span>${med.stock} / ${med.maxStock} pills</span><span style="color:${sc}">${sp}%</span></div>
+        <div class="str"><div class="stf" style="width:${sp}%;background:${sc}"></div></div>
+      </div>
+    </div>`;
+  });
+  return h+`</div>`;
+}
+function rHistory(){
+  const l14=[],t=today();
+  for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-i);l14.push(d.toISOString().split('T')[0]);}
+  let h=`<div class="sh"><div class="st">History</div><span style="font-size:12px;color:var(--t3)">Last 14 days</span></div>`;
+  const g={};
+  S.history.forEach(x=>{if(l14.includes(x.date)){if(!g[x.date])g[x.date]=[];g[x.date].push(x);}});
+  if(!Object.keys(g).length)return h+`<div class="empty"><div class="empty-i">📋</div><h3>No history yet</h3><p>Start marking doses today</p></div>`;
+  l14.forEach(date=>{
+    if(!g[date])return;
+    const e=g[date],tk=e.filter(x=>x.status==='taken').length;
+    const dd=new Date(date+'T12:00:00');
+    const lbl=date===t?'Today':dd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    h+=`<div class="hg"><div class="hd"><span>${lbl}</span><span style="color:${tk===e.length?'var(--green)':'var(--amber)'}">${tk}/${e.length} taken</span></div>
+    <div class="hl">`;
+    e.sort((a,b)=>toMin(a.time)-toMin(b.time)).forEach(x=>{
+      const med=S.meds.find(m=>m.id===x.medId);if(!med)return;
+      h+=`<div class="hr">
+        <div class="hico ${x.status}">${x.status==='taken'?'✅':'❌'}</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${med.name} ${med.dosage}</div>
+        <div style="font-size:11px;color:var(--t3)">${fmt(x.time)}</div></div>
+        <span class="bdg ${x.status}">${x.status}</span>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+  return h;
+}
+function rSettings(){
+  const s=S.settings,ck=GOOGLE_CLIENT_ID!=='YOUR_GOOGLE_CLIENT_ID',ng=Notification.permission==='granted';
+  return`<div class="st" style="margin-bottom:18px">Settings</div>
+  <div class="panel">
+    <div class="phdr"><div class="pico">📋</div>
+      <div><div class="ptitle">Google Tasks</div><div class="psub">${S.gtConnected?'Connected — syncing your medicines':'Not connected'}</div></div>
+    </div>
+    <ul class="fl">
+      <li>Each medicine gets its own task list in Google Tasks</li>
+      <li>Tasks show in Gmail sidebar, Calendar & Tasks mobile app</li>
+      <li>Marking a dose taken completes the task automatically</li>
+      <li>Get reminders on your phone via the Google Tasks app</li>
+    </ul>
+    ${!ck?`<div class="wbox">Client ID not set — open this file in Notepad, find <code>YOUR_GOOGLE_CLIENT_ID</code> and replace it. See guide below.</div>`:''}
+    ${S.gtConnected
+      ?`<div class="sbox">✅ Connected to Google Tasks</div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn-b" onclick="syncAll()">↻ Re-sync all</button><button class="btn-d" onclick="discGT()">Disconnect</button></div>`
+      :`<button class="btn-p" onclick="connGT()" style="width:100%;justify-content:center;margin-top:2px" ${!ck?'disabled':''}>Connect Google Tasks</button>`}
+  </div>
+  <div class="panel">
+    <div class="phdr"><div class="pico">🔔</div>
+      <div><div class="ptitle">Browser Notifications</div><div class="psub">Works without Google account</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px">Reminder pop-ups</div>
+        <div style="font-size:12px;color:var(--t3)">${ng?'<span style="color:var(--green)">Allowed ✓</span>':'<span style="color:var(--red)">Not allowed</span>'}</div>
+      </div>
+      ${ng?`<button class="tog ${s.browserNotif?'on':''}" onclick="togN()">${s.browserNotif?'On':'Off'}</button>`
+          :`<button class="btn-p" style="padding:7px 13px;font-size:12px" onclick="askNotif()">Allow</button>`}
+    </div>
+    <div class="fg">
+      <label class="fl2">How early to remind?</label>
+      <select class="fi" onchange="S.settings.notifMin=parseInt(this.value);save()">
+        ${[5,10,15,30,60].map(n=>`<option value="${n}" ${s.notifMin===n?'selected':''}>${n} minutes before</option>`).join('')}
+      </select>
+    </div>
+    <div class="ibox">💡 <strong>Phone reminders:</strong> Install the Google Tasks app on your phone. Once medicines are synced, you'll get push notifications automatically.</div>
+  </div>
+  <div class="panel">
+    <div class="phdr"><div class="pico">📖</div>
+      <div><div class="ptitle">Setup Guide — Google Client ID</div><div class="psub">Free · One-time · ~5 minutes</div></div>
+    </div>
+    <ol class="steps">
+      <li>Go to <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a></li>
+      <li>New Project → name it "MedTrack" → Create</li>
+      <li>APIs & Services → Library → search "Google Tasks API" → Enable</li>
+      <li>OAuth consent screen → External → fill name & email → Save</li>
+      <li>Credentials → Create Credentials → OAuth 2.0 Client ID → Web app</li>
+      <li>Authorized JS Origins: <code>https://arshbarbhuiya.github.io</code></li>
+      <li>Authorized Redirect URIs: <code>https://arshbarbhuiya.github.io</code></li>
+      <li>Copy your Client ID → open index.html in Notepad → paste over <code>YOUR_GOOGLE_CLIENT_ID</code> → save → upload to GitHub</li>
+    </ol>
+  </div>
+  <div class="panel">
+    <div class="phdr"><div class="pico">💾</div>
+      <div><div class="ptitle">Data</div><div class="psub">Stored locally on your device</div></div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn-s" onclick="expData()">Export JSON</button>
+      <button class="btn-d" onclick="clrHist()">Clear history</button>
+    </div>
+  </div>`;
+}
+function togN(){S.settings.browserNotif=!S.settings.browserNotif;save();render();}
+function clrHist(){if(confirm('Clear all history?')){S.history=[];save();render();toast('History cleared');}}
+function expData(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medtrack.json';a.click();}
+function connGT(){
+  if(GOOGLE_CLIENT_ID==='YOUR_GOOGLE_CLIENT_ID'){alert('Set your Client ID first — see Settings guide');return;}
+  const redir=window.location.origin+window.location.pathname;
+  const url=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_CLIENT_ID}&redirect_uri=${encodeURIComponent(redir)}&response_type=token&scope=${encodeURIComponent('https://www.googleapis.com/auth/tasks')}&prompt=consent`;
+  toast('Opening Google sign-in…');
+  const p=window.open(url,'gt','width=520,height=640,left=100,top=80');
+  const iv=setInterval(()=>{
+    try{if(!p||p.closed){clearInterval(iv);return;}
+      if(p.location.href.includes('access_token')){
+        clearInterval(iv);
+        const ps=new URLSearchParams(p.location.hash.replace('#',''));
+        const tk=ps.get('access_token');
+        if(tk){S.gtConnected=true;S.gtToken=tk;save();p.close();render();updBtn();toast('✅ Google Tasks connected!');syncAll();}
+      }
+    }catch(e){}
+  },600);
+}
+function discGT(){if(!confirm('Disconnect?'))return;S.gtConnected=false;S.gtToken=null;S.meds.forEach(m=>m.taskListId=null);save();render();updBtn();toast('Disconnected');}
+function handleHdr(){if(S.gtConnected)discGT();else goTab('settings',null);}
+function updBtn(){
+  const b=document.getElementById('gtBtn'),l=document.getElementById('gtLbl');if(!b)return;
+  if(S.gtConnected){b.className='conn-btn on';l.textContent='Tasks Connected';}
+  else{b.className='conn-btn';l.textContent='Connect Google Tasks';}
+}
+async function api(path,method='GET',body=null){
+  const o={method,headers:{'Authorization':`Bearer ${S.gtToken}`,'Content-Type':'application/json'}};
+  if(body)o.body=JSON.stringify(body);
+  const r=await fetch(`https://tasks.googleapis.com/tasks/v1${path}`,o);
+  if(method==='DELETE')return null;
+  const d=await r.json();if(!r.ok)throw new Error(d.error?.message);return d;
+}
+async function syncMed(medId){
+  const med=S.meds.find(m=>m.id===medId);if(!med)return;
+  toast(`Syncing ${med.name}…`);
+  try{
+    const list=await api('/users/@me/lists','POST',{title:`💊 ${med.name}`});
+    med.taskListId=list.id;
+    const base=new Date();
+    for(const time of med.times){
+      const[h,mn]=time.split(':').map(Number);
+      const due=new Date(base.getFullYear(),base.getMonth(),base.getDate(),h,mn,0);
+      await api(`/lists/${list.id}/tasks`,'POST',{
+        title:`Take ${med.name} ${med.dosage}`,
+        notes:`${med.withMeal?'How: '+med.withMeal+'\n':''}${med.notes?'Notes: '+med.notes+'\n':''}Time: ${fmt(time)}`,
+        due:due.toISOString()
+      });
+    }
+    save();render();toast(`${med.name} synced to Google Tasks!`);
+  }catch(e){console.error(e);toast('Sync failed');}
+}
+async function syncAll(){for(const m of S.meds){if(!m.active)continue;await syncMed(m.id);}}
+async function completeTask(medId,time){
+  const med=S.meds.find(m=>m.id===medId);if(!med||!med.taskListId)return;
+  try{
+    const tasks=await api(`/lists/${med.taskListId}/tasks?showCompleted=false`);if(!tasks.items)return;
+    const task=tasks.items.find(t=>t.title?.includes(med.name)&&(t.notes||'').includes(fmt(time)));
+    if(task){await api(`/lists/${med.taskListId}/tasks/${task.id}`,'PATCH',{status:'completed'});toast('Task completed in Google Tasks!');}
+  }catch(e){console.error(e);}
+}
+let eT=[],eD=[],sIco='💊',sCol=COLORS[0],eAct=true;
+function openAdd(){showModal(null);}
+function openEdit(id){const m=S.meds.find(x=>x.id===id);if(m)showModal(m);}
+function delMed(id){if(!confirm('Delete this medicine?'))return;S.meds=S.meds.filter(m=>m.id!==id);save();render();toast('Medicine deleted');}
+function showModal(med){
+  eT=med?[...med.times]:['08:00'];eD=med?[...med.days]:[0,1,2,3,4,5,6];
+  sIco=med?med.icon:'💊';sCol=med?med.color:COLORS[0];eAct=med?med.active:true;
+  document.getElementById('mr').innerHTML=`
+  <div class="mo" id="mOv" onclick="bgC(event)">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle">${med?'Edit Medicine':'Add Medicine'}</div><button class="mx" onclick="closeM()">×</button></div>
+    <div class="mbody">
+      <div class="frow">
+        <div class="fg"><label class="fl2">Name *</label><input class="fi" id="mn" placeholder="e.g. Metformin" value="${med?med.name:''}"></div>
+        <div class="fg"><label class="fl2">Dosage *</label><input class="fi" id="md" placeholder="e.g. 500mg" value="${med?med.dosage:''}"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl2">Category</label><input class="fi" id="mcat" placeholder="e.g. Diabetes" value="${med?med.category||'':''}"></div>
+        <div class="fg"><label class="fl2">With meal</label><select class="fi" id="mm">${MEALS.map(x=>`<option ${med&&med.withMeal===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <div class="fg">
+        <label class="fl2">Reminder times</label>
+        <div style="display:flex;gap:7px;align-items:center"><input type="time" class="fi" id="mti" style="flex:1"><button class="btn-s" onclick="addT()">+ Add</button></div>
+        <div class="tw" id="tl"></div>
+      </div>
+      <div class="fg"><label class="fl2">Days</label>
+        <div class="drow">${DAYS.map((d,i)=>`<button class="db2 ${eD.includes(i)?'on':''}" onclick="togD(${i})" id="db${i}">${d}</button>`).join('')}</div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl2">Stock</label><input type="number" class="fi" id="ms" value="${med?med.stock:30}" min="0"></div>
+        <div class="fg"><label class="fl2">Max stock</label><input type="number" class="fi" id="mms" value="${med?med.maxStock:30}" min="1"></div>
+      </div>
+      <div class="fg"><label class="fl2">Icon</label>
+        <div class="ir">${ICONS.map(ic=>`<button class="ib ${(med?med.icon:sIco)===ic?'sel':''}" onclick="pIco('${ic}',this)">${ic}</button>`).join('')}</div>
+      </div>
+      <div class="fg"><label class="fl2">Colour</label>
+        <div class="cr">${COLORS.map(c=>`<div class="cd ${(med?med.color:sCol)===c?'sel':''}" style="background:${c}" onclick="pCol('${c}',this)"></div>`).join('')}</div>
+      </div>
+      <div class="fg"><label class="fl2">Notes</label><input class="fi" id="mn2" placeholder="Optional notes" value="${med?med.notes||'':''}"></div>
+      ${med?`<div class="div"></div><div style="display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:13px;font-weight:600;margin-bottom:2px">Active</div><div style="font-size:12px;color:var(--t3)">Inactive meds won't show in Today</div></div>
+        <button class="tog ${med.active?'on':''}" onclick="togA()" id="ab">${med.active?'On':'Off'}</button>
+      </div>`:''}
+    </div>
+    <div class="mfoot">
+      <button class="btn-s" onclick="closeM()">Cancel</button>
+      <button class="btn-p" onclick="saveM(${med?med.id:'null'})">${med?'Save changes':'Add medicine'}</button>
+    </div>
+  </div></div>`;
+  rTL();
+}
+function rTL(){const el=document.getElementById('tl');if(!el)return;el.innerHTML=eT.map(t=>`<div class="tc">${fmt(t)}<button onclick="rmT('${t}')">×</button></div>`).join('')||'<span style="font-size:11px;color:var(--t3)">No times added</span>';}
+function addT(){const i=document.getElementById('mti');if(!i||!i.value)return;if(!eT.includes(i.value)){eT.push(i.value);eT.sort();rTL();}i.value='';}
+function rmT(t){eT=eT.filter(x=>x!==t);rTL();}
+function togD(i){const idx=eD.indexOf(i);if(idx>=0)eD.splice(idx,1);else eD.push(i);eD.sort();const b=document.getElementById('db'+i);if(b)b.className=`db2 ${eD.includes(i)?'on':''}`;}
+function pIco(ic,btn){sIco=ic;document.querySelectorAll('.ib').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+function pCol(c,el){sCol=c;document.querySelectorAll('.cd').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');}
+function togA(){eAct=!eAct;const b=document.getElementById('ab');if(b){b.className=`tog ${eAct?'on':''}`;b.textContent=eAct?'On':'Off';}}
+function saveM(eid){
+  const name=(document.getElementById('mn')?.value||'').trim();
+  const dosage=(document.getElementById('md')?.value||'').trim();
+  if(!name){alert('Enter a name');return;}if(!dosage){alert('Enter a dosage');return;}
+  if(!eT.length){alert('Add at least one time');return;}if(!eD.length){alert('Select at least one day');return;}
+  const data={name,dosage,times:[...eT],days:[...eD],color:sCol,icon:sIco,
+    notes:document.getElementById('mn2')?.value||'',
+    category:document.getElementById('mcat')?.value||'',
+    withMeal:document.getElementById('mm')?.value||'',
+    stock:parseInt(document.getElementById('ms')?.value)||30,
+    maxStock:parseInt(document.getElementById('mms')?.value)||30,
+    active:eid?eAct:true};
+  if(eid){const i=S.meds.findIndex(m=>m.id===eid);if(i>=0)S.meds[i]={...S.meds[i],...data};}
+  else{data.id=S.nextId++;data.taskListId=null;S.meds.push(data);if(S.gtConnected&&S.gtToken)setTimeout(()=>syncMed(data.id),400);}
+  save();closeM();render();toast(eid?'Medicine updated!':'Medicine added!');
+}
+function closeM(){document.getElementById('mr').innerHTML='';}
+function bgC(e){if(e.target.id==='mOv')closeM();}
+let tt=null;
+function toast(msg){const el=document.getElementById('te');if(!el)return;el.textContent=msg;el.style.display='flex';if(tt)clearTimeout(tt);tt=setTimeout(()=>{el.style.display='none';},2800);}
+function schedN(){
+  if(!S.settings.browserNotif||Notification.permission!=='granted')return;
+  const nm=S.settings.notifMin||15,now=nowMin();
+  doses().forEach(d=>{
+    if(d.st!=='upcoming'&&d.st!=='due')return;
+    const diff=toMin(d.time)-now;
+    if(diff>=nm-1&&diff<=nm+1){
+      const n=new Notification('Time for your medicine',{body:`${d.med.name} ${d.med.dosage}${d.med.withMeal?' — '+d.med.withMeal:''}`,tag:d.key,requireInteraction:true});
+      n.onclick=()=>{window.focus();n.close();};
+    }
+  });
+}
+setInterval(schedN,60000);
+setInterval(()=>{if(S.activeTab==='today')render();},30000);
+render();
+</script>
+</body>
+</html>
